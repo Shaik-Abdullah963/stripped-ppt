@@ -12,13 +12,13 @@ export default {
 
 export const BasicText = {
   args: {
-    content: 'This is a **bold** and *italic* text in markdown.'
+    initialContent: 'This is a **bold** and *italic* text in markdown.'
   }
 };
 
 export const Headings = {
   args: {
-    content: `
+    initialContent: `
 # Heading 1
 ## Heading 2
 ### Heading 3
@@ -31,7 +31,7 @@ export const Headings = {
 
 export const CodeBlocks = {
   args: {
-    content: `
+    initialContent: `
 \`\`\`javascript
 // This is a JavaScript code block
 function greeting(name) {
@@ -46,7 +46,7 @@ console.log(greeting('World'));
 
 export const ListsAndLinks = {
   args: {
-    content: `
+    initialContent: `
 ## Unordered List
 - Item 1
 - Item 2

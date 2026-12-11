@@ -2,7 +2,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Button from '../button/Button';
-import './IconButton.module.css';
+import styles from './IconButton.module.css';
 
 /**
  * An icon-only button. Inherits Button variants/sizes but hides text.
@@ -22,7 +22,7 @@ export default function IconButton({
       disabled={disabled}
       aria-label={ariaLabel}
       {...props}
-      className={`icon-button ${props.className ?? ''}`}
+      className={`${styles['icon-button']} ${props.className ?? ''}`}
     >
       {children}
     </Button>

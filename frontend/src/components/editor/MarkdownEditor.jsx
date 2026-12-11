@@ -1,69 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import PropTypes from 'prop-types';
 import { useSaveVersion } from '../../hooks/slides/useSaveVersion';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import rehypeHighlight from 'rehype-highlight';
+import MarkdownView from '../markdown/MarkdownView';
 import Button from '../ui/button/Button';
 import './MarkdownEditor.css';
 
-export default function MarkdownEditor({
-  slideId,
-  initialContent,
-  onSave,
-  onCancel,
-}) {
-  // Define all state hooks at the top, always in the same order
-  const [text, setText] = useState(initialContent || '');
+/** Markdown on the left, live preview on the right. Each save creates a new version of the slide. */
+export default function MarkdownEditor({ slideId, slideOrder = 0, initialContent = '', onSave, onCancel }) {
+  const [text, setText] = useState(initialContent);
   const { saveVersion, loading, error } = useSaveVersion();
 
-  // Keep local text in sync if the slide changes out-of-band
-  useEffect(() => {
-    // Safe check to prevent the "cannot read properties of undefined" error
-    if (initialContent !== undefined) {
-      setText(initialContent);
+  const handleSave = async () => {
+    try {
+      onSave(await saveVersion(slideId, text, { slide_order: slideOrder }));
+    } catch {
+      // useSaveVersion exposes the error, which is shown above the editor; the text is kept
     }
-  }, [initialContent]);
+  };
 
-  // Add after line 26 (after the useEffect hook)
-
-// Update the handleSave function to ensure content is properly included
-const handleSave = async () => {
-  try {
-    console.log('Saving content for slide:', slideId, 'Content length:', text.length);
-    
-    if (!slideId) {
-      console.error('Cannot save: No slideId provided');
-      return;
-    }
-    
-    // Pass additional options needed by the backend
-    const newVersion = await saveVersion(slideId, text, {
-      slide_order: 1,
-      layout_type: 'standard' 
-    });
-    
-    console.log('Save response from backend:', newVersion);
-    
-    // Make sure the content is always accessible in the version object
-    const enhancedVersion = {
-      ...newVersion,
-      content: text,  // Explicitly include the content
-      id: newVersion.id  // Make sure ID is passed back
-    };
-    
-    console.log('Enhanced version to pass back:', enhancedVersion);
-    
-    // Call the parent component's onSave with the enhanced version
-    onSave(enhancedVersion);
-  } catch (err) {
-    console.error('Save failed:', err);
-  }
-};
   return (
     <div className="md-editor">
-      {error && (
-        <div className="md-editor__error">Error: {error.message}</div>
-      )}
+      {error && <div className="md-editor__error" role="alert">Could not save: {error.message}</div>}
 
       <div className="md-editor__panes">
         <textarea
@@ -72,25 +29,25 @@ const handleSave = async () => {
           onChange={e => setText(e.target.value)}
           placeholder="Write your markdown here…"
           aria-label="Markdown source"
+          autoFocus
         />
-
         <div className="md-editor__preview">
-          <ReactMarkdown
-            children={text}
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight]}
-          />
+          <MarkdownView>{text}</MarkdownView>
         </div>
       </div>
 
       <div className="md-editor__actions">
-        <Button variant="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button onClick={handleSave} disabled={loading}>
-          {loading ? 'Saving…' : 'Save'}
-        </Button>
+        <Button size="sm" variant="secondary" onClick={onCancel}>Cancel</Button>
+        <Button size="sm" onClick={handleSave} disabled={loading}>{loading ? 'Saving…' : 'Save'}</Button>
       </div>
     </div>
   );
 }
+
+MarkdownEditor.propTypes = {
+  slideId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  slideOrder: PropTypes.number,
+  initialContent: PropTypes.string,
+  onSave: PropTypes.func,
+  onCancel: PropTypes.func,
+};

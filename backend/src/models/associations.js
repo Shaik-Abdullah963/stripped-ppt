@@ -1,23 +1,16 @@
-import { DataTypes, Op } from 'sequelize';
-import { sequelize } from '../config/database.js';
-import { Slide } from './slide.js';
-import { SlideVersion } from './SlideVersion.js';
+// All model relationships live here. Importing this file registers them once.
+//   Presentation 1 ── * Slide 1 ── * SlideVersion   (deleting a parent deletes its children)
 import { Presentation } from './Presentation.js';
+import { Slide } from './Slide.js';
+import { SlideVersion } from './SlideVersion.js';
 
-export function initializeAssociations() {
-  // Slide <-> Presentation associations
-  Slide.belongsTo(Presentation, { foreignKey: 'presentation_id', onDelete: 'CASCADE' });
-  Presentation.hasMany(Slide, { foreignKey: 'presentation_id', onDelete: 'CASCADE' });
+const toPresentation = { foreignKey: { name: 'presentation_id', allowNull: false }, onDelete: 'CASCADE' };
+const toSlide = { foreignKey: { name: 'slide_id', allowNull: false }, onDelete: 'CASCADE' };
 
-  // Slide <-> SlideVersion associations
-  Slide.hasOne(SlideVersion, { 
-    as: 'latestVersion', 
-    foreignKey: 'slide_id',
-    scope: {
-      version_number: { [Op.eq]: sequelize.literal(`(SELECT MAX(version_number) FROM slide_versions sv WHERE sv.slide_id = "Slide".id)`) }
-    }
-  });
+Presentation.hasMany(Slide, toPresentation);
+Slide.belongsTo(Presentation, toPresentation);
 
-  // Reverse association
-  SlideVersion.belongsTo(Slide, { foreignKey: 'slide_id' });
-}
+Slide.hasMany(SlideVersion, toSlide);
+SlideVersion.belongsTo(Slide, toSlide);
+
+export { Presentation, Slide, SlideVersion };

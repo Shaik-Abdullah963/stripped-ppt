@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useCreatePresentation } from '../useCreatePresentation';
 import { useUpdatePresentation } from '../useUpdatePresentation';
 import { useDeletePresentation } from '../useDeletePresentation';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 jest.mock('axios');
 
 describe('CRUD hooks', () => {

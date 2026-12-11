@@ -76,33 +76,13 @@
 /* 2) Tablet and up */
 @media (min-width: 480px) {
   .presentationList {
-    padding: 1.5rem;
+    padding: 0.5rem;
   }
   .presentationList h2 {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
   }
   .deckRow h4 {
     font-size: 1.25rem;
-  }
-}
-
-/* 3) Desktop and up */
-@media (min-width: 768px) {
-  .presentationList {
-    padding: 2rem;
-  }
-  .presentationList h2 {
-    font-size: 2rem;
-  }
-  .deckRow {
-    margin: 1rem 0;
-    padding: 1rem;
-  }
-  .deckRow h4 {
-    font-size: 1.5rem;
-  }
-  .deckRow button {
-    font-size: 1rem;
   }
 }
 

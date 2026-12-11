@@ -10,8 +10,7 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "jest --watchALL",
-    "test:ci": "jest --passWithNoTests"
+    "test": "jest"
   },
   "dependencies": {
     "highlight.js": "^11.11.1",

@@ -6,7 +6,7 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
-export default [{ ignores: ['dist'] }, {
+export default [{ ignores: ['dist', 'storybook-static', 'public'] }, {
   files: ['**/*.{js,jsx}'],
   languageOptions: {
     ecmaVersion: 2020,
@@ -30,4 +30,10 @@ export default [{ ignores: ['dist'] }, {
       { allowConstantExport: true },
     ],
   },
+}, {
+  files: ['**/*.test.{js,jsx}', 'setupTests.js', '__mocks__/**'],
+  languageOptions: { globals: { ...globals.jest, ...globals.node } },
+}, {
+  files: ['*.config.js', '*.workspace.js', '.storybook/**'],
+  languageOptions: { globals: globals.node },
 }, ...storybook.configs["flat/recommended"]];

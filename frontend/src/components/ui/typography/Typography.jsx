@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import './Typography.module.css';
+import styles from './Typography.module.css';
 
 const VARIANTS = {
   h1: 'h1',
@@ -16,7 +16,7 @@ const VARIANTS = {
 export default function Typography({ variant = 'body', children, className = '', ...props }) {
   const Tag = VARIANTS[variant] || VARIANTS.body;
   return (
-    <Tag className={`typography typography--${variant} ${className}`} {...props}>
+    <Tag className={`${styles.typography} ${styles[`typography--${variant}`]} ${className}`} {...props}>
       {children}
     </Tag>
   );

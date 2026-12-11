@@ -1,9 +1,11 @@
-// backend/src/controllers/slideController.js
-import { DataTypes, Op } from 'sequelize';
-import { Slide }        from '../models/slide.js';
-import { Presentation } from '../models/Presentation.js';
-// Add this at the top of your file with other imports
-import { SlideVersion } from '../models/SlideVersion.js';  // Adjust filename casing if needed
+import { Presentation, Slide, SlideVersion } from '../models/associations.js';
+
+// A slide is only found through the presentation in the URL.
+function findSlide(req) {
+  return Slide.findOne({
+    where: { id: req.params.id, presentation_id: req.params.presentationId }
+  });
+}
 
 export async function createSlide(req, res, next) {
   try {
@@ -20,22 +22,17 @@ export async function listSlides(req, res, next) {
   try {
     const slides = await Slide.findAll({
       where: { presentation_id: req.params.presentationId },
-      order: [['created_at','ASC']]
+      order: [['id', 'ASC']]
     });
-    
-    // For each slide, fetch its latest version separately
-    const slidesWithLatest = await Promise.all(slides.map(async (slide) => {
-      const latestVersion = await SlideVersion.findOne({
-        where: { slide_id: slide.id },
-        order: [['version_number', 'DESC']]
-      });
-      
-      const slideObj = slide.toJSON();
-      slideObj.latestVersion = latestVersion; 
-      return slideObj;
-    }));
-    
-    res.json(slidesWithLatest);
+
+    // Load every version in one query. They are sorted oldest first, so the last one kept per slide is the latest.
+    const versions = await SlideVersion.findAll({
+      where: { slide_id: slides.map(s => s.id) },
+      order: [['version_number', 'ASC']]
+    });
+    const latest = new Map(versions.map(v => [v.slide_id, v]));
+
+    res.json(slides.map(s => ({ ...s.toJSON(), latestVersion: latest.get(s.id) ?? null })));
   } catch (err) {
     next(err);
   }
@@ -43,12 +40,7 @@ export async function listSlides(req, res, next) {
 
 export async function getSlideById(req, res, next) {
   try {
-    const slide = await Slide.findOne({
-      where: {
-        id: req.params.id,
-        presentation_id: req.params.presentationId
-      }
-    });
+    const slide = await findSlide(req);
     if (!slide) return res.status(404).json({ error: 'slide not found' });
     res.json(slide);
   } catch (err) {
@@ -58,9 +50,9 @@ export async function getSlideById(req, res, next) {
 
 export async function updateSlide(req, res, next) {
   try {
-    const slide = await Slide.findByPk(req.params.id);
+    const slide = await findSlide(req);
     if (!slide) return res.status(404).json({ error: 'slide not found' });
-    const { current_version_id } = req.body;
+    const { current_version_id } = req.body ?? {};
     await slide.update({ current_version_id });
     res.json(slide);
   } catch (err) {
@@ -70,7 +62,7 @@ export async function updateSlide(req, res, next) {
 
 export async function deleteSlide(req, res, next) {
   try {
-    const slide = await Slide.findByPk(req.params.id);
+    const slide = await findSlide(req);
     if (!slide) return res.status(404).json({ error: 'slide not found' });
     await slide.destroy();
     res.status(204).end();

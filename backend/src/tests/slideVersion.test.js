@@ -1,8 +1,6 @@
 // backend/src/tests/SlideVersion.test.js
 import { sequelize }        from '../config/database.js';
-import { Presentation }     from '../models/Presentation.js';
-import { Slide }            from '../models/slide.js';
-import { SlideVersion }     from '../models/Slideversion.js';
+import { Presentation, Slide, SlideVersion } from '../models/associations.js';
 
 beforeAll(async () => {
   // connect & build fresh schema in the test DB

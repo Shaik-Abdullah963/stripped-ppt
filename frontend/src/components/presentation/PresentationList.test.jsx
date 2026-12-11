@@ -1,87 +1,38 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import axios from 'axios';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import PresentationList from './PresentationList';
 
-// Mock React hooks with a cleaner approach
-jest.mock('react', () => {
-  const originalReact = jest.requireActual('react');
-  return {
-    ...originalReact,
-    useState: jest.fn()
-      .mockImplementation((init) => [init, jest.fn()])
-  };
+beforeEach(() => {
+  jest.resetAllMocks();
+  axios.get.mockResolvedValue({ data: [{ id: 1, title: 'Test Presentation' }] });
+  window.confirm = jest.fn(() => true);
 });
 
-// Mock the hooks with named exports
-jest.mock('../../hooks/presentations/usePresentations', () => ({
-  usePresentations: jest.fn(() => ({
-    data: [{ id: 1, title: 'Test Presentation' }],
-    loading: false,
-    error: null
-  }))
-}));
+test('lists presentations and opens one', async () => {
+  const onSelect = jest.fn();
+  render(<PresentationList onSelect={onSelect} />);
+  expect(await screen.findByText('Test Presentation')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Open Deck' }));
+  expect(onSelect).toHaveBeenCalledWith(1);
+});
 
-jest.mock('../../hooks/presentations/useCreatePresentation', () => ({
-  useCreatePresentation: jest.fn(() => ({
-    create: jest.fn(() => Promise.resolve({ id: 2, title: 'New Presentation' }))
-  }))
-}));
+test('creates a presentation and opens it', async () => {
+  const onSelect = jest.fn();
+  axios.post.mockResolvedValue({ data: { id: 2, title: 'New' } });
+  render(<PresentationList onSelect={onSelect} />);
+  await screen.findByText('Test Presentation');
+  fireEvent.click(screen.getByRole('button', { name: 'New Presentation' }));
+  fireEvent.change(screen.getByPlaceholderText('Presentation title'), { target: { value: 'New' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+  await waitFor(() => expect(onSelect).toHaveBeenCalledWith(2));
+  expect(axios.post).toHaveBeenCalledWith('/presentations', { title: 'New' });
+});
 
-jest.mock('../../hooks/presentations/useDeletePresentation', () => ({
-  useDeletePresentation: jest.fn(() => ({
-    remove: jest.fn(() => Promise.resolve(true))
-  }))
-}));
-
-describe('PresentationList', () => {  
-  test('renders the deck and calls onSelect when clicked', () => {
-    // Setup useState for this specific test to return controlled values
-    React.useState
-      .mockImplementationOnce(() => [0, jest.fn()]) 
-      .mockImplementationOnce(() => [false, jest.fn()]);
-    
-    const onSelect = jest.fn();
-    
-    // Render and output the component structure
-    const { container, debug } = render(
-      <PresentationList onSelect={onSelect} selectedId={null} />
-    );
-    
-    // Uncomment to see the actual structure
-    console.log(debug());
-    
-    // Try various query approaches
-    const item = screen.getByText('Test Presentation');
-    expect(item).toBeInTheDocument();
-    
-    // Try to find the containing element that would have the click handler
-    // Similar to how your actual component might be structured
-    const listItem = item.closest('li') || 
-                     item.closest('.presentation-item') ||
-                     item.closest('[data-testid="presentation-item"]');
-                     
-    if (listItem) {
-      fireEvent.click(listItem);
-    } else {
-      // If we can't find a container, try clicking the item directly
-      fireEvent.click(item);
-      
-      // If that doesn't work, try all parent elements up to a reasonable limit
-      let currentElement = item.parentElement;
-      let depth = 0;
-      const MAX_DEPTH = 5;
-      
-      while (currentElement && depth < MAX_DEPTH && !onSelect.mock.calls.length) {
-        fireEvent.click(currentElement);
-        currentElement = currentElement.parentElement;
-        depth++;
-      }
-    }
-    const openButton = screen.getByText('Open Deck');
-    expect(openButton).toBeInTheDocument();
-    fireEvent.click(openButton);
-    // Check if onSelect was called with the expected argument
-    expect(onSelect).toHaveBeenCalledWith(1);
-  });
+test('deletes a presentation and reports it', async () => {
+  const onDelete = jest.fn();
+  axios.delete.mockResolvedValue({});
+  render(<PresentationList onSelect={jest.fn()} onDelete={onDelete} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+  await waitFor(() => expect(onDelete).toHaveBeenCalledWith(1));
 });

@@ -1,7 +1,5 @@
-// backend/src/models/Slide.js
-
-import { DataTypes } from 'sequelize';  // Remove Op import
-import { sequelize } from '../config/database.js';  
+import { DataTypes } from 'sequelize';
+import { sequelize } from '../config/database.js';
 
 export const Slide = sequelize.define(
   'Slide',
@@ -18,5 +16,3 @@ export const Slide = sequelize.define(
     underscored: true
   }
 );
-
-// REMOVE ALL ASSOCIATIONS AND IMPORTS BELOW THIS LINE

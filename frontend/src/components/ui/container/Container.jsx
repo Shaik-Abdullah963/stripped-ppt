@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import './Container.module.css';
+import styles from './Container.module.css';
 
 /**
  * Centers content with max-width and horizontal padding.
@@ -10,13 +10,14 @@ import './Container.module.css';
  */
 export default function Container({
   size = 'md',
+  // eslint-disable-next-line no-unused-vars -- used as the JSX tag below
   as: Tag = 'div',
   children,
   className = '',
   ...props
 }) {
   return (
-    <Tag className={`container container--${size} ${className}`} {...props}>
+    <Tag className={`${styles.container} ${styles[`container--${size}`]} ${className}`} {...props}>
       {children}
     </Tag>
   );

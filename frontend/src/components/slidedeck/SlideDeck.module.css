@@ -33,7 +33,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: auto;
   padding: 1rem;
   background: #fff;
   min-height: 200px; /* ensure visible even when nested */
@@ -44,11 +44,11 @@
   background: #f9f9f9;
 }
 
-.slide-deck button,
-.slide-deck__nav button,
-.slide-deck__controls button {
-  font-size: 1rem;
-  padding: 0.5rem 0.75rem;
+.slide-deck__error {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: #b00020;
+  background: #fdecea;
 }
 
 @media (max-width: 599px) {

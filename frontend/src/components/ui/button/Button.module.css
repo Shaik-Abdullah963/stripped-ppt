@@ -69,19 +69,3 @@
     width: 100%;
   }
 }
-
-/* Tablet & desktop: larger padding, text, and border-radius */
-@media (min-width: 768px) {
-  .btn {
-    padding: 0.75rem 1.5rem;    /* 12px/24px */
-    font-size: 1rem;           /* 16px */
-    border-radius: 0.5rem;     /* 8px */
-  }
-}
-
-/* Large desktop: extra breathing room */
-@media (min-width: 1280px) {
-  .btn {
-    padding: 1rem 2rem;        /* 16px/32px */
-  }
-}

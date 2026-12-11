@@ -1,6 +1,5 @@
 import { DataTypes } from 'sequelize';
 import { sequelize } from '../config/database.js';
-import { Slide } from './slide.js';
 
 export const SlideVersion = sequelize.define(
   'SlideVersion',
@@ -31,6 +30,3 @@ export const SlideVersion = sequelize.define(
     ]
   }
 );
-
-SlideVersion.belongsTo(Slide, { foreignKey: 'slide_id', onDelete: 'CASCADE' });
-Slide.hasMany(SlideVersion,    { foreignKey: 'slide_id', onDelete: 'CASCADE' });

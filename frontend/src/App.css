@@ -12,6 +12,9 @@ body {
 }
 
 .app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   padding: 1rem;
   max-width: 100%;
   margin: 0 auto;
@@ -29,7 +32,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: calc(100vh - 4rem); /* account for header height */
+  flex: 1;
+  min-height: 0; /* lets the panels scroll instead of the page */
   overflow: hidden;
 }
 
@@ -127,7 +131,6 @@ body {
 @media (min-width: 480px) {
   .app-container {
     padding: 1.5rem;
-    max-width: 600px;
   }
 
   .app-header h1 {
@@ -145,11 +148,12 @@ body {
 @media (min-width: 768px) {
   .app-container {
     padding: 2rem;
-    max-width: 1000px;
+    max-width: 1200px;
   }
 
   .app-header h1 {
-    font-size: 2.5rem;
+    font-size: 2rem;
+    margin-top: 0;
   }
 
   /* Switch to side-by-side layout */
@@ -159,11 +163,12 @@ body {
   }
 
   .sidebar {
-    flex: 0 0 280px;
+    flex: 0 0 320px;
   }
 
   .content {
     flex: 1;
+    min-width: 0;
   }
 
   .selected-info {

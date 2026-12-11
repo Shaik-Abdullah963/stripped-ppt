@@ -7,13 +7,11 @@
   border-radius: 9999px;         /* pill shape */
   overflow: hidden;
   position: relative;
-  height: 0.5rem;                /* 8px tall on mobile */
 }
 
 .progress-bar {
   background-color: #3b82f6;     /* blue-500 */
   transition: width 0.3s ease;
-  height: 100%;                  /* fill the wrapper’s height */
 }
 
 .progress-label {
@@ -31,9 +29,6 @@
 
 /* On tablets and up, make it more prominent */
 @media (min-width: 768px) {
-  .progress-wrapper {
-    height: 0.75rem;             /* 12px tall on larger screens */
-  }
   .progress-label {
     font-size: 0.875rem;         /* 14px on larger screens */
   }
@@ -41,9 +36,6 @@
 
 /* On large desktops, further boost visibility if desired */
 @media (min-width: 1280px) {
-  .progress-wrapper {
-    height: 1rem;                /* 16px tall */
-  }
   .progress-label {
     font-size: 1rem;             /* 16px label */
   }

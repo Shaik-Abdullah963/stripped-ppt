@@ -1,15 +1,15 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import './ProgressBar.module.css';
+import styles from './ProgressBar.module.css';
 
 export default function ProgressBar({ value = 0, label, height = '0.5rem' }) {
   // Clamp between 0 and 1
   const pct = Math.min(Math.max(value, 0), 1) * 100;
 
   return (
-    <div className="progress-wrapper" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-      <div className="progress-bar" style={{ width: `${pct}%`, height }} />
-      {label && <div className="progress-label">{label}</div>}
+    <div className={styles['progress-wrapper']} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div className={styles['progress-bar']} style={{ width: `${pct}%`, height }} />
+      {label && <div className={styles['progress-label']}>{label}</div>}
     </div>
   );
 }

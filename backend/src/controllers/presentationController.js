@@ -3,7 +3,7 @@ import { Presentation } from '../models/Presentation.js';
 
 export async function createPresentation(req, res, next) {
   try {
-    const { title } = req.body;
+    const { title } = req.body ?? {};
     if (!title) return res.status(400).json({ error: 'title is required' });
     const pres = await Presentation.create({ title });
     res.status(201).json(pres);
@@ -35,7 +35,7 @@ export async function updatePresentation(req, res, next) {
   try {
     const pres = await Presentation.findByPk(req.params.id);
     if (!pres) return res.status(404).json({ error: 'not found' });
-    const { title } = req.body;
+    const { title } = req.body ?? {};
     if (!title) return res.status(400).json({ error: 'title is required' });
     await pres.update({ title });
     res.json(pres);

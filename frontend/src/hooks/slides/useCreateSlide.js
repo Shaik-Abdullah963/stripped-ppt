@@ -1,16 +1,10 @@
 import axios from 'axios'
 
-/**
- * Creates a new slide under a given presentation.
- * @param {string} presentationId 
- */
+/** Creates an empty slide in a presentation. Its text is added by saving a version. */
 export function useCreateSlide() {
-  async function create({ presentationId, content = '' }) {
-    const res = await axios.post(
-      `/presentations/${presentationId}/slides`,
-      { content }
-    )
-    return res.data   // expect { id, latestVersion: { content, ... }, … }
+  const create = async ({ presentationId }) => {
+    const res = await axios.post(`/presentations/${presentationId}/slides`, {})
+    return res.data
   }
   return { create }
 }

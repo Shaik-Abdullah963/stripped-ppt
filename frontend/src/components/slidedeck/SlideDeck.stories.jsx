@@ -12,7 +12,7 @@ export default {
 
 // MSW handlers to mock API responses - FIXED PATH
 const defaultHandlers = [
-  http.get('/presentations/:presentationId/slides', ({ params }) => {
+  http.get('/presentations/:presentationId/slides', () => {
     // New format for MSW v2
     return new Response(
       JSON.stringify([
@@ -84,4 +84,3 @@ export const LoadingState = {
   }
 };
 
-// And similarly update the other story handlers...
